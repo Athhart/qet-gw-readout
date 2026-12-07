@@ -1,0 +1,18 @@
+{
+  "baseline": "QET_GW_PRD_physics_revision_updated_full_package.zip",
+  "audit_date": "2026-10-02",
+  "numerical_model_changed": false,
+  "published_csvs_compared": 10,
+  "published_numerical_values_changed": false,
+  "manuscript_format": "two-column PRD reprint only",
+  "source_precision_changes": [
+    "scalar radiation comparator",
+    "plane-wave scattering-memory context"
+  ],
+  "numerical_guard_changes": [
+    "entire-support null-cone exclusion",
+    "scale-independent denominator and cancellation checks",
+    "finite and ordered parameter checks"
+  ],
+  "independent_tests_total": 43
+}
