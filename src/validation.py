@@ -64,6 +64,24 @@ def main():
         dst.append({'D':D,'C0_D4':v['C0']*D**4,'C1_D5':v['C1']*D**5,'R_D':v['R']*D,
                     'R_D_asymptote':450/312})
     out['causal_distance_asymptotes']=dst
+    # Translated zero-area pulse (Fig. 3): node/primitive refinement and direct kernel integration.
+    A0,B0=Pulse(),Pulse(center=6)
+    base=CrossIntegral(A0,B0,g,n=240);fine3=CrossIntegral(A0,B0,g,n=360);coarse3=CrossIntegral(A0,B0,g,n=180)
+    xg,wg=quadrature(80);timing=[]
+    for uc in [0.5,3.,5.5]:
+        ref=base.waveform(bipolar_primitive(uc))
+        refined=fine3.waveform(bipolar_primitive(uc,grid=16001))['R']-coarse3.waveform(bipolar_primitive(uc))['R']
+        cuts=sorted({uc-1,uc,uc+1,*[c for c in (-1.,1.,5.,7.) if uc-1<c<uc+1]})
+        direct=0.
+        for lo,hi in zip(cuts[:-1],cuts[1:]):
+            xi=(lo+hi)/2+(hi-lo)/2*xg
+            direct+=float(((hi-lo)/2*wg)@(response_kernel(A0,B0,g,xi)*bipolar_profile(xi,uc)))
+        timing.append({'center':uc,'R':ref['R'],'C1_primitive':ref['C1'],'C1_direct_kernel':direct,
+                       'R_refinement_change':abs(refined),
+                       'C1_direct_absolute_error':abs(direct-ref['C1'])})
+    out['zero_area_timing']=timing
+    out['max_zero_area_R_refinement_change']=max(r['R_refinement_change'] for r in timing)
+    out['max_zero_area_C1_direct_error']=max(r['C1_direct_absolute_error'] for r in timing)
     d=1e-4;cplus=CrossIntegral(A,B,Geometry(3+d),n=240).c0;cminus=CrossIntegral(A,B,Geometry(3-d),n=240).c0
     pred=3/2*(cplus-cminus)/(2*d);actual=fine.evaluate(0)['C1']
     out['static_distance_derivative']={'prediction':pred,'kernel':actual,'relative_error':actual/pred-1}

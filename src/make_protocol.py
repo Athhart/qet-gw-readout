@@ -107,9 +107,9 @@ def build_protocol() -> None:
 def build_readout() -> None:
     a=np.genfromtxt(ROOT/'data/burst_shapes.csv',delimiter=',',names=True)
     b=np.genfromtxt(ROOT/'data/burst_profile_comparison.csv',delimiter=',',names=True,dtype=None,encoding='utf8')
-    lines=[PREAMBLE,r'\useasboundingbox (0,0) rectangle (16.10,6.20);',
-           r'\node[panel] at (.08,5.94) {(a) Equal-area and zero-area waveforms};',
-           r'\node[panel] at (8.57,5.94) {(b) Energetic readout};']
+    lines=[PREAMBLE,r'\useasboundingbox (0,0) rectangle (16.10,6.52);',
+           r'\node[panel] at (.08,6.24) {(a) Equal-area and zero-area waveforms};',
+           r'\node[panel] at (8.57,6.24) {(b) Energetic readout};']
     x=lambda u:1.15+(u-1.7)*2.58
     y=lambda v:2.25+1.12*v
     lines.append(r'\fill[lightwave] (1.924,1.08) rectangle (7.084,4.78);')
@@ -123,13 +123,13 @@ def build_readout() -> None:
         sel=np.arange(0,len(a),2);p=np.column_stack([x(a['u_T'][sel]),y(a[key][sel])])
         lines.append(fr'\draw[{color},keyline,{style}] plot coordinates {{{path(p)}}};')
     # Compact, line-style legend directly above the axes.
-    for yy,color,style,lab in [(5.40,'wave','solid','broad, positive area'),(5.06,'alice','dashed','narrow, equal area'),(4.72,'zero','dashdotted','bipolar, zero area')]:
+    for yy,color,style,lab in [(5.73,'wave','solid','broad, positive area'),(5.39,'alice','dashed','narrow, equal area'),(5.05,'zero','dashdotted','bipolar, zero area')]:
         lines.append(fr'\draw[{color},keyline,{style}] (1.2,{yy})--(1.86,{yy});\node[small,anchor=west] at (2.03,{yy}) {{{lab}}};')
-    lines.append(r'\draw[axis] (9.16,1.21)--(15.76,1.21);\draw[axis] (9.16,1.21)--(9.16,4.97);')
-    lines.append(r'\node[small,rotate=90] at (8.54,3.10) {$W_{B,1}/W_{B,1}^{\mathrm{broad}}$};')
+    lines.append(r'\draw[axis] (9.55,1.21)--(15.76,1.21);\draw[axis] (9.55,1.21)--(9.55,4.97);')
+    lines.append(r'\node[small,rotate=90] at (8.63,3.10) {$W_{B,1}/W_{B,1}^{\mathrm{broad}}$};')
     for v in [0,.5,1]:
         yy=1.21+3*v
-        lines.append(fr'\draw[rule,densely dotted] (9.16,{yy})--(15.5,{yy});\node[tinylabel,anchor=east] at (9.03,{yy}) {{{v:g}}};')
+        lines.append(fr'\draw[rule,densely dotted] (9.55,{yy})--(15.5,{yy});\node[tinylabel,anchor=east] at (9.42,{yy}) {{{v:g}}};')
     for i,(row,color,lab) in enumerate(zip(b,['wave','alice','zero'],['broad','narrow','bipolar'])):
         xx=10.40+2*i;val=float(row['W1']/b[0]['W1'])
         if abs(val)>1e-12:

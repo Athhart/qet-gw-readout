@@ -478,6 +478,34 @@
       "R_D_asymptote": 1.4423076923076923
     }
   ],
+  "zero_area_timing": [
+    {
+      "center": 0.5,
+      "R": -0.41417894283492174,
+      "C1_primitive": -8.002457012421424e-05,
+      "C1_direct_kernel": -8.002457012298782e-05,
+      "R_refinement_change": 1.8998302930839372e-11,
+      "C1_direct_absolute_error": 1.2264223924612905e-15
+    },
+    {
+      "center": 3.0,
+      "R": 0.0,
+      "C1_primitive": 0.0,
+      "C1_direct_kernel": 0.0,
+      "R_refinement_change": 0.0,
+      "C1_direct_absolute_error": 0.0
+    },
+    {
+      "center": 5.5,
+      "R": 0.41417894283492185,
+      "C1_primitive": 8.002457012421427e-05,
+      "C1_direct_kernel": 8.00245701229878e-05,
+      "R_refinement_change": 1.8998358441990604e-11,
+      "C1_direct_absolute_error": 1.2264630500427587e-15
+    }
+  ],
+  "max_zero_area_R_refinement_change": 1.8998358441990604e-11,
+  "max_zero_area_C1_direct_error": 1.2264630500427587e-15,
   "static_distance_derivative": {
     "prediction": 0.0003762181208928595,
     "kernel": 0.00037621811896270107,

@@ -43,13 +43,13 @@ def main():
         ax.plot(ws,[r['R'] for r in allcurves[Om]],ls=['-','--','-.'][i],label=rf'$\Omega T={Om:g}$')
     ax.axhline(0,lw=.7,ls=':');ax.set(xlabel=r'GW frequency $\omega_g T$',ylabel=r'Work response $\mathcal{R}_W=\partial_{h_0}\ln W_B|_0$')
     ax.legend(loc='upper right'); ax.set_xlim(0,16)
-    ax.text(.98,.04,r'$D/T=3,\ \tau/T=6,\ \Phi=0$',transform=ax.transAxes,ha='right',fontsize=8)
+    ax.text(.98,.04,r'$D/T=3,\ \tau/T=6,\ \alpha=0$',transform=ax.transAxes,ha='right',fontsize=8)
     savefig('fig02_spectrum',fig)
 
     # Resolved terms and spectral channels share the *same* total C0.
     sel=allcurves[1.25]
     fig,ax=plt.subplots(figsize=(5.4,3.4))
-    for k,lab,sty in [('H_part',r'$H$ derivatives','-'),('S_part',r'$S$ derivatives','--'),('mean_part','Midpoint-phase derivative','-.')]:
+    for k,lab,sty in [('H_part',r'$\Lambda$ derivatives','-'),('S_part',r'$S$ derivatives','--'),('mean_part','Midpoint-phase derivative','-.')]:
         ax.plot(ws,[2*r[k]/r['C0'] for r in sel],ls=sty,label=lab)
     ax.plot(ws,[r['R'] for r in sel],lw=1.8,ls=':',label='Sum')
     ax.set(xlabel=r'$\omega_g T$',ylabel=r'Contribution to $\mathcal{R}_W$',xlim=(0,10));ax.legend(ncol=2)
@@ -70,13 +70,20 @@ def main():
     csvout('phase_map',rows)
     fig,ax=plt.subplots(figsize=(5.4,3.5))
     im=ax.pcolormesh(wf,ph/np.pi,mapR,shading='auto');fig.colorbar(im,ax=ax,label=r'$\mathcal{R}_W$')
-    ax.set(xlabel=r'$\omega_g T$',ylabel=r'GW phase $\Phi/\pi$')
+    ax.set(xlabel=r'$\omega_g T$',ylabel=r'GW phase $\alpha/\pi$')
     savefig('fig03_phase_map',fig)
 
     # A waveform confined between A and B: no local strain during either pulse.
     t=np.linspace(-1.5,7.5,1801)
     qa=Pulse().evaluate(t)[0];qb=Pulse(center=6).evaluate(t)[0];wave=bump(t-3)[0]
     csvout('intervening_wave_profiles',[dict(t_T=a,qA=b,qB=c,g_wave=d) for a,b,c,d in zip(t,qa,qb,wave)])
+
+    # Timing of a zero-area pulse: kernel of Eq. (B3) and the translated bipolar waveform of Eq. (44).
+    A=Pulse();B=Pulse(center=6.);u=np.linspace(-2.5,8.5,441)
+    K=response_kernel(A,B,g,u);Kgap=float(response_kernel(A,B,g,[3.])[0])
+    ci=CrossIntegral(A,B,g,n=240);tr=[ci.waveform(bipolar_primitive(float(c))) for c in u]
+    csvout('zero_area_timing',[dict(u_T=a,K=b,K_gap=Kgap,K_ratio=b/Kgap,C0=r['C0'],C1=r['C1'],R=r['R'])
+                               for a,b,r in zip(u,K,tr)])
 
     # Resource matched comparison. No constant prefactor is assumed when Omega changes.
     rows=[]

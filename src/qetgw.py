@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 import numpy as np
 from scipy.special import roots_legendre
-from scipy.integrate import simpson
+from scipy.integrate import simpson, cumulative_simpson
+from scipy.interpolate import CubicSpline
 
 @lru_cache(maxsize=32)
 def quadrature(n: int):
@@ -205,6 +206,44 @@ class CrossIntegral:
         C1=float(np.sum(self.weight*G1))
         return dict(C0=self.c0,C1=C1,R=self.response_ratio(C1),
                     C1_ibp=float(np.sum(self.measure*self.dqA*self.dqB*W1)))
+
+def response_kernel(A:Pulse,B:Pulse,g:Geometry,xi,n=140,polarization='+'):
+    """Temporal response kernel K_P(xi) of Eq. (B3), so that C1 = sum_P int K_P g_P du.
+
+    Alice's time integral is truncated above and Bob's below at xi+z0; each
+    nonempty interval uses its own n-node Gauss-Legendre rule.
+    """
+    F=g.antenna if polarization=='+' else float(np.sin(2*g.psi))
+    x,w=quadrature(n); out=[]
+    for c in np.atleast_1d(np.asarray(xi,dtype=float))+g.z0:
+        a0,a1=A.center-A.T,min(A.center+A.T,c)
+        b0,b1=max(B.center-B.T,c),B.center+B.T
+        if a1<=a0 or b1<=b0:
+            out.append(0.); continue
+        t=(a0+a1)/2+(a1-a0)/2*x; wt=(a1-a0)/2*w
+        tp=(b0+b1)/2+(b1-b0)/2*x; wtp=(b1-b0)/2*w
+        dqA=A.evaluate(t)[1]; dqB=B.evaluate(tp)[1]
+        s=t[:,None]-tp[None,:]
+        integrand=(wt*dqA)[:,None]*(wtp*dqB)[None,:]/((tp[None,:]-t[:,None])*(g.D**2-s*s)**2)
+        out.append(-g.D**2*F/(4*np.pi**2)*float(np.sum(integrand)))
+    return np.array(out)
+
+def bipolar_profile(u,center,T=1.):
+    """Zero-area waveform of Eq. (44), support [center-T, center+T]."""
+    u=np.asarray(u,dtype=float)
+    return bump(2*(u-center)/T+1)[0]-bump(2*(u-center)/T-1)[0]
+
+def bipolar_primitive(center,T=1.,grid=8001):
+    """Interpolated primitive of the two lobes of Eq. (44), for CrossIntegral.waveform."""
+    x=np.linspace(-1.,1.,grid)
+    cdf=cumulative_simpson(bump(x)[0],x=x,initial=0.); spline=CubicSpline(x,cdf); half=T/2
+    def lobe(u,c):
+        v=(u-c)/half
+        return half*np.where(v<=-1.,0.,np.where(v>=1.,cdf[-1],spline(np.clip(v,-1.,1.))))
+    def primitive(u):
+        u=np.asarray(u,dtype=float)
+        return lobe(u,center-half)-lobe(u,center+half)
+    return primitive
 
 @lru_cache(maxsize=128)
 def local_coefficients(T=1.,Omega=0.,n=640,kmax_scaled=400.):
