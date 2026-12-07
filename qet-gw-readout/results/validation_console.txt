@@ -1,0 +1,6 @@
+python src/validation.py
+{
+  "max_IBP_error_n180_plus": 3.0899761915836876e-18,
+  "max_C1_error_n180_plus": 5.746271514173174e-17,
+  "max_mode_C1_error": 9.501351528468094e-15
+}

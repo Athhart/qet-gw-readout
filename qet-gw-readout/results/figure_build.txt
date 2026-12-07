@@ -1,0 +1,4 @@
+python src/plot_results.py
+Rendered 10 numerical figures from saved data.
+python src/make_protocol.py
+Rebuilt two opening figures as vector PDF, PNG, SVG, and editable TikZ source.

@@ -1,0 +1,21 @@
+{
+  "baseline_archive": "QET_GW_PRD_final_checked_full_package.zip",
+  "author_uploads": {
+    "paper(1).tex": "44f178ce5cfab056d2908940b364ebd5c30e9794b1241ca758ac8068abcbc56e",
+    "main_text.tex": "f058253100a9ed766810f089fd3db0c088e734baa06b0df575b460ec7dbab3ea"
+  },
+  "colleague_memo": "Pasted markdown(1).md",
+  "revision_date": "2026-10-03",
+  "scientific_changes": "Exposed existing signed-area coefficient and its fixed-control assumptions; clarified nonuniform-weight discrimination.",
+  "production_code_changed": false,
+  "published_csvs_changed": false,
+  "figure_assets_changed": false,
+  "bibliographic_entries_changed": false,
+  "automated_tests": 45,
+  "user_information_preserved": {
+    "author_metadata_and_date_verbatim": true,
+    "main_document_structure_verbatim": true,
+    "availability_and_acknowledgments_verbatim": true
+  },
+  "details": "docs/NARRATIVE_REVISION.md"
+}
